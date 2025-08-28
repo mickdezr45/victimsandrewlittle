@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building Complaints Information Hub</title>
+  <!-- TailwindCSS via CDN (ok for GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Neutral, verifiable information hub collecting public records and first‑person accounts related to a named builder. Includes evidence links and a video gallery embed.">
+  <style>
+    /* Optional: simple fade-in */
+    .fade-in { animation: fade 0.5s ease-in 1; }
+    @keyframes fade { from {opacity: 0} to {opacity: 1} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="bg-indigo-600 text-white py-8 shadow">
+    <div class="max-w-6xl mx-auto px-4">
+      <h1 class="text-3xl font-bold">Information Hub: <span id="subjectName" class="underline decoration-indigo-300 underline-offset-4">[Builder Name]</span></h1>
+      <p class="mt-2 opacity-90">A neutral registry of publicly verifiable information and first‑person accounts. Please read the disclaimer below before contributing or sharing.</p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+    <!-- DISCLAIMER / LEGAL CARE -->
+    <section class="bg-white rounded-2xl shadow p-6 fade-in">
+      <h2 class="text-xl font-semibold">Important Disclaimer</h2>
+      <ul class="list-disc pl-6 mt-3 space-y-2 text-sm text-slate-700">
+        <li>This site is user-maintained for <strong>information and support</strong>. It does not assert facts about any individual without <strong>public, verifiable sources</strong>.</li>
+        <li>Allegations are treated as <em>claims</em> until independently verified. Links to public records (e.g., court documents, regulator decisions, news reports) should be provided wherever possible.</li>
+        <li>Respect privacy laws: do not post private contact details, defamatory statements, or unverified accusations. Remove any content if you believe it breaches these rules.</li>
+        <li>For legal or safety matters, seek advice from qualified professionals. See the resources section below.</li>
+      </ul>
+    </section>
+
+    <!-- QUICK CUSTOMIZATION HELP -->
+    <section class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+      <h2 class="font-semibold">Customize this page</h2>
+      <ol class="list-decimal pl-6 mt-2 text-sm text-slate-700">
+        <li>Edit <code class="px-1 rounded bg-slate-100">SUBJECT_NAME</code> below to set the builder’s name. This appears only as a topic label and <strong>not</strong> as a statement of wrongdoing.</li>
+        <li>Update the <code>cases</code> list with neutral summaries and public source links.</li>
+        <li>Replace <code>YOUTUBE_PLAYLIST_ID</code> with a relevant <em>public</em> playlist ID (e.g., from the Site Inspections channel) containing videos you want to display.</li>
+      </ol>
+    </section>
+
+    <!-- SEARCH / FILTER -->
+    <section class="bg-white rounded-2xl shadow p-6 space-y-4 fade-in">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <input id="searchInput" placeholder="Search cases (title, summary)…" class="w-full md:flex-1 rounded-xl border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        <select id="sortSelect" class="rounded-xl border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="title-asc">Title A→Z</option>
+          <option value="title-desc">Title Z→A</option>
+        </select>
+      </div>
+      <div id="caseGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-2"></div>
+      <p id="emptyState" class="hidden text-sm text-slate-600">No cases matched your search.</p>
+    </section>
+
+    <!-- VIDEO GALLERY (YouTube Playlist Embed) -->
+    <section class="bg-white rounded-2xl shadow p-6 space-y-3 fade-in">
+      <h2 class="text-xl font-semibold">Inspection Videos</h2>
+      <p class="text-sm text-slate-700">This section embeds a public YouTube playlist. To use the “Site Inspections” channel or any other, paste its <strong>playlist ID</strong> into the config below. On YouTube, open the playlist and copy the value after <code>list=</code> from the URL.</p>
+      <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200">
+        <iframe id="playlistFrame" class="w-full h-full" src="" title="YouTube playlist" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <p class="text-xs text-slate-500">Note: This is a direct YouTube embed. No tracking or API keys are used.</p>
+    </section>
+
+    <!-- RESOURCES -->
+    <section class="bg-white rounded-2xl shadow p-6 space-y-3 fade-in">
+      <h2 class="text-xl font-semibold">Help & Official Channels (Australia)</h2>
+      <ul class="list-disc pl-6 space-y-2 text-sm">
+        <li><strong>Consumer protection:</strong> State/Territory Fair Trading or Consumer Affairs website for building disputes.</li>
+        <li><strong>Building regulators:</strong> Check your state building authority (e.g., VBA in Victoria, QBCC in Queensland) for licensing and disciplinary actions.</li>
+        <li><strong>Tribunals/Courts:</strong> VCAT/QCAT/NCAT or local equivalents for civil claims and decisions.</li>
+        <li><strong>Legal advice:</strong> Community legal centres or private construction lawyers.</li>
+      </ul>
+      <p class="text-xs text-slate-500">Replace these bullets with precise links for your state/territory once you publish.</p>
+    </section>
+  </main>
+
+  <footer class="py-8 mt-10">
+    <div class="max-w-6xl mx-auto px-4 text-sm text-slate-600">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <p>Built as a neutral information resource. Always verify before sharing.</p>
+        <a href="#" id="contributeLink" class="text-indigo-700 hover:underline">Contribute / Suggest an edit</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =============================
+    // CONFIG — EDIT THESE VALUES
+    // =============================
+    const SUBJECT_NAME = "Andrew Little"; // ← change if needed
+    const CONTRIBUTION_URL = ""; // e.g. link to your repo's Issues tab or a feedback form
+    const YOUTUBE_PLAYLIST_ID = "PLAAAAAAAAAAAAAAAAAAAAAA"; // ← replace with a real public playlist ID
+
+    // Neutral case records — keep summaries factual and include public source links.
+    // IMPORTANT: Do not include private info or unverified allegations.
+    const cases = [
+      {
+        title: "Example: Tribunal decision (placeholder)",
+        date: "2024-07-01",
+        summary: "Short neutral summary of a public decision. Replace this placeholder with real, cited information.",
+        sources: [
+          { label: "Public decision PDF", url: "#" }
+        ]
+      },
+      {
+        title: "Example: News report (placeholder)",
+        date: "2023-11-15",
+        summary: "Neutral recap of a reputable news article. Avoid opinionated language.",
+        sources: [
+          { label: "News article", url: "#" }
+        ]
+      },
+      {
+        title: "Example: First‑person account (uncorroborated)",
+        date: "2022-05-20",
+        summary: "A personal account shared for community support. Marked as a claim until verifiable sources are added.",
+        sources: []
+      }
+    ];
+
+    // =============================
+    // RENDER LOGIC — no edits needed
+    // =============================
+    document.getElementById('subjectName').textContent = SUBJECT_NAME;
+    const contributeLink = document.getElementById('contributeLink');
+    if (CONTRIBUTION_URL) contributeLink.href = CONTRIBUTION_URL; else contributeLink.removeAttribute('href');
+
+    const playlistFrame = document.getElementById('playlistFrame');
+    if (YOUTUBE_PLAYLIST_ID && YOUTUBE_PLAYLIST_ID !== 'PLAAAAAAAAAAAAAAAAAAAAAA') {
+      playlistFrame.src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(YOUTUBE_PLAYLIST_ID)}`;
+    } else {
+      playlistFrame.src = 'about:blank';
+    }
+
+    const grid = document.getElementById('caseGrid');
+    const empty = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+
+    function render(list) {
+      grid.innerHTML = '';
+      if (!list.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.forEach(item => {
+        const hasSources = Array.isArray(item.sources) && item.sources.length > 0;
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow transition';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-semibold text-lg">${escapeHtml(item.title)}</h3>
+            <span class="text-xs px-2 py-1 rounded-full ${hasSources ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${hasSources ? 'Has sources' : 'Claim'}</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-700">${escapeHtml(item.summary)}</p>
+          <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+            <time datetime="${item.date}">${formatDate(item.date)}</time>
+          </div>
+          ${renderSources(item.sources)}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSources(sources) {
+      if (!sources || !sources.length) return '<p class="mt-3 text-xs text-slate-500">No public sources provided yet.</p>';
+      const links = sources.map(s => `<a class=\"underline text-indigo-700\" href=\"${escapeAttr(s.url)}\" target=\"_blank\" rel=\"noopener\">${escapeHtml(s.label || 'Source')}</a>`).join(' · ');
+      return `<div class=\"mt-3 text-sm\">Sources: ${links}</div>`;
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str='') {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[s]));
+    }
+    function escapeAttr(str='') { return escapeHtml(str); }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sort = sortSelect.value;
+      let list = cases.filter(c => {
+        const blob = `${c.title} ${c.summary}`.toLowerCase();
+        return blob.includes(q);
+      });
+      list.sort((a,b) => {
+        if (sort === 'date-desc') return (b.date||'').localeCompare(a.date||'');
+        if (sort === 'date-asc') return (a.date||'').localeCompare(b.date||'');
+        if (sort === 'title-asc') return (a.title||'').localeCompare(b.title||'');
+        if (sort === 'title-desc') return (b.title||'').localeCompare(a.title||'');
+        return 0;
+      });
+      render(list);
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    sortSelect.addEventListener('change', applyFilters);
+    render(cases);
+  </script>
+</body>
+</html>
